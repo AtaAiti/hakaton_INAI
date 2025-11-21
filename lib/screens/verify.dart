@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../utils/log_reg.dart';
+import 'main_page.dart';
 
 class VerifyScreen extends StatefulWidget {
   final String initialEmail;
@@ -44,9 +45,13 @@ class _VerifyScreenState extends State<VerifyScreen> {
     if (!mounted) return;
 
     if (result['success'] == true) {
-      setState(() {
-        _successMessage = 'Email verified successfully. You can now sign in.';
-      });
+      // On successful verification go straight to main page and clear back stack
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const MainPage()),
+        (route) => false,
+      );
+      return;
     } else {
       setState(() {
         final rawMsg = result['message']?.toString() ?? 'Verification failed';

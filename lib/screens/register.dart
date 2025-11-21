@@ -46,38 +46,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       if (result['success']) {
         if (mounted) {
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (BuildContext context) {
-              return AlertDialog(
-                title: const Text('FinAI Registration'),
-                content: const Text(
-                    'You have signed up successfully. Please verify your email using the code we sent.'),
-                actions: <Widget>[
-                  TextButton(
-                    child: const Text('Verify now'),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => VerifyScreen(
-                            initialEmail: _emailController.text,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  TextButton(
-                    child: const Text('Later'),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      Navigator.of(context).pop();
-                    },
-                  ),
-                ],
-              );
-            },
+          // Go directly to verify screen after successful registration
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (context) => VerifyScreen(
+                initialEmail: _emailController.text,
+              ),
+            ),
           );
         }
       } else {
