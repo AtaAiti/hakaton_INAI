@@ -32,9 +32,25 @@ Future<Map<String, dynamic>> loginUser(String email, String password,{bool debug
     }
     dynamic data;
     try { data = jsonDecode(resp.body); } catch (_) {}
-    final msg = data is Map && data['detail']!=null
-        ? data['detail'].toString()
-        : 'Login failed (${resp.statusCode})';
+    String msg = 'Login failed (${resp.statusCode})';
+    if (data is Map && data['detail']!=null) {
+      msg = data['detail'].toString();
+    } else if (data is Map) {
+      final buf = StringBuffer();
+      data.forEach((k,v){
+        if (v is List) {
+          for (final item in v) { buf.writeln('$k: $item'); }
+        } else { buf.writeln('$k: $v'); }
+      });
+      if (buf.isNotEmpty) msg = buf.toString().trim();
+    } else if (data == null && debug) {
+      final snippet = resp.body.substring(0, resp.body.length > 600 ? 600 : resp.body.length);
+      msg = 'Login failed (${resp.statusCode}). Body snippet:\n$snippet';
+    }
+    if (debug) {
+      // ignore: avoid_print
+      print('Login error ${resp.statusCode}: ${resp.headers}');
+    }
     return {'success': false,'message': msg,'status': resp.statusCode};
   } catch (e) {
     return {'success': false,'message': 'Network error: $e'};
@@ -81,6 +97,11 @@ Future<Map<String, dynamic>> registerUser({
       });
       final msg = buf.toString().trim();
       return {'success': false,'message': msg.isEmpty ? 'Registration failed (${resp.statusCode})' : msg,'errors': data};
+    }
+    // Non-JSON (e.g., Django DisallowedHost HTML). For diagnostics include snippet.
+    if (debug) {
+      final snippet = resp.body.substring(0, resp.body.length > 600 ? 600 : resp.body.length);
+      return {'success': false,'message': 'Registration failed (${resp.statusCode})\n$snippet'};
     }
     return {'success': false,'message': 'Registration failed (${resp.statusCode})'};
   } catch (e) {

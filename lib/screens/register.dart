@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../utils/log_reg.dart';
+import 'verify.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -51,14 +52,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
             builder: (BuildContext context) {
               return AlertDialog(
                 title: const Text('FinAI Registration'),
-                content: const Text('You have signed up successfully'),
+                content: const Text(
+                    'You have signed up successfully. Please verify your email using the code we sent.'),
                 actions: <Widget>[
                   TextButton(
-                    child: const Text('ОК'),
+                    child: const Text('Verify now'),
                     onPressed: () {
                       Navigator.of(context).pop();
-                      Navigator.of(context)
-                          .pop(); // Возврат на предыдущий экран
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => VerifyScreen(
+                            initialEmail: _emailController.text,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  TextButton(
+                    child: const Text('Later'),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pop();
                     },
                   ),
                 ],

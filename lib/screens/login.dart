@@ -23,7 +23,11 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      final result = await loginUser(_emailController.text, _passwordController.text);
+      final result = await loginUser(
+        _emailController.text,
+        _passwordController.text,
+        debug: true, // enable diagnostic output
+      );
       if (!mounted) return;
       if (result['success'] == true) {
         // For now just show a SnackBar with success and tokens shortened.
@@ -33,7 +37,11 @@ class _LoginScreenState extends State<LoginScreen> {
         );
         Navigator.of(context).pop(true);
       } else {
-        setState(() { _errorMessage = result['message']?.toString() ?? 'Login failed'; });
+        setState(() {
+          final rawMsg = result['message']?.toString() ?? 'Login failed';
+          // Shorten extremely long HTML snippets
+          _errorMessage = rawMsg.length > 500 ? rawMsg.substring(0, 500) + '...' : rawMsg;
+        });
       }
     } finally {
       if (mounted) {
